@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<jaxws:bindings
+        xmlns:jaxws="https://jakarta.ee/xml/ns/jaxws"
+        xmlns:jaxb="https://jakarta.ee/xml/ns/jaxb"
+        xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+        xmlns:xs="http://www.w3.org/2001/XMLSchema"
+        wsdlLocation="fnet3.wsdl"
+        version="3.0">
+
+    <jaxws:bindings node="wsdl:definitions/wsdl:types/xs:schema[@targetNamespace='http://FidelyNET3_SW_01_89_00']">
+        <jaxb:bindings node="xs:complexType[@name='WS_CustomerComplete']/xs:sequence/xs:element[@name='issuedDate']">
+            <jaxb:javaType
+                    name="java.lang.String"
+                    parseMethod="java.lang.String.valueOf"
+                    printMethod="java.lang.String.valueOf"/>
+        </jaxb:bindings>
+
+        <jaxb:bindings node="xs:complexType[@name='WS_PersonalInfo']/xs:sequence/xs:element[@name='birthdate']">
+            <jaxb:javaType
+                    name="java.lang.String"
+                    parseMethod="java.lang.String.valueOf"
+                    printMethod="java.lang.String.valueOf"/>
+        </jaxb:bindings>
+    </jaxws:bindings>
+
+</jaxws:bindings>

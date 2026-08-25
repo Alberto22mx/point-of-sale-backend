@@ -3,14 +3,18 @@ package com.pointofsale.backend.client;
 import com.pointofsale.backend.config.FnetProperties;
 import com.pointofsale.backend.dto.response.CustomerResponse;
 import com.pointofsale.backend.dto.response.LoginResponse;
+import com.pointofsale.backend.dto.response.SaleResponse;
 import fidelynet3_sw_01_89_00.WSBalance;
 import fidelynet3_sw_01_89_00.WSCustomerComplete;
+import fidelynet3_sw_01_89_00.WSMovement;
 import fidelynet3_sw_01_89_00.WSPersonalInfo;
 import jakarta.xml.ws.BindingProvider;
 import local.fidelynet3_ws_01_89_00.FNETWS018900X;
 import local.fidelynet3_ws_01_89_00.FNETWS018900XService;
 import local.fidelynet3_ws_01_89_00.GetInfoRequest;
 import local.fidelynet3_ws_01_89_00.GetInfoResponse;
+import local.fidelynet3_ws_01_89_00.SaleByCardRequest;
+import local.fidelynet3_ws_01_89_00.SaleByCardResponse;
 import local.fidelynet3_ws_01_89_00.SynchroAndLoginRequest;
 import local.fidelynet3_ws_01_89_00.SynchroAndLoginResponse;
 import org.springframework.stereotype.Component;
@@ -75,6 +79,37 @@ public class FnetSoapClient {
                 balanceData.getBalancePoints(),
                 balanceData.getBalanceCredits(),
                 balanceData.getBalanceGiftCredits()
+        );
+    }
+
+    public SaleResponse saleByCard(String sessionId, long customerId, double totalMoney, String notes) {
+        SaleByCardRequest request = new SaleByCardRequest();
+        request.setSessionID(sessionId);
+        request.setCustomerID(customerId);
+        request.setTotalMoney(totalMoney);
+        request.setNotes(notes);
+
+        SaleByCardResponse response = port.saleByCard(request);
+        if (response == null) {
+            throw new IllegalStateException("FNET devolvió una respuesta vacía para SaleByCard");
+        }
+
+        WSMovement movement = response.getMovement();
+        if (movement == null) {
+            throw new IllegalStateException("FNET devolvió una respuesta de SaleByCard sin movimiento");
+        }
+
+        return new SaleResponse(
+                response.getAnswerCode(),
+                movement.getId(),
+                movement.getCustomer(),
+                movement.getCard(),
+                movement.getCustomerName(),
+                movement.getCustomerSurname(),
+                movement.getDateTime() == null ? null : movement.getDateTime().toXMLFormat(),
+                movement.getTotalMoney(),
+                movement.getTotalMoneyPaid(),
+                movement.getNotes()
         );
     }
 }
