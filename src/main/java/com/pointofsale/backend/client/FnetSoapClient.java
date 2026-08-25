@@ -1,10 +1,16 @@
 package com.pointofsale.backend.client;
 
 import com.pointofsale.backend.config.FnetProperties;
+import com.pointofsale.backend.dto.response.CustomerResponse;
 import com.pointofsale.backend.dto.response.LoginResponse;
+import fidelynet3_sw_01_89_00.WSBalance;
+import fidelynet3_sw_01_89_00.WSCustomerComplete;
+import fidelynet3_sw_01_89_00.WSPersonalInfo;
 import jakarta.xml.ws.BindingProvider;
 import local.fidelynet3_ws_01_89_00.FNETWS018900X;
 import local.fidelynet3_ws_01_89_00.FNETWS018900XService;
+import local.fidelynet3_ws_01_89_00.GetInfoRequest;
+import local.fidelynet3_ws_01_89_00.GetInfoResponse;
 import local.fidelynet3_ws_01_89_00.SynchroAndLoginRequest;
 import local.fidelynet3_ws_01_89_00.SynchroAndLoginResponse;
 import org.springframework.stereotype.Component;
@@ -41,5 +47,34 @@ public class FnetSoapClient {
 
         SynchroAndLoginResponse response = port.synchroAndLogin(request);
         return new LoginResponse(response.getAnswerCode(), response.getSessionID());
+    }
+
+    public CustomerResponse getInfo(String sessionId, String card) {
+        GetInfoRequest request = new GetInfoRequest();
+        request.setSessionID(sessionId);
+        request.setCustomerID(0);
+        request.setCard(card);
+        request.setMobile("");
+        request.setEmail("");
+        request.setIdentityCard("");
+        request.setForeignId("");
+
+        GetInfoResponse response = port.getInfo(request);
+        WSCustomerComplete customer = response.getCustomer();
+        WSPersonalInfo personalInfo = customer.getPersonalInfo();
+        WSBalance balanceData = customer.getBalanceData();
+
+        return new CustomerResponse(
+                customer.getId(),
+                customer.getCard(),
+                personalInfo.getName(),
+                personalInfo.getSurname(),
+                personalInfo.getMailContactData(),
+                personalInfo.getIdentityCard(),
+                balanceData.getStatus(),
+                balanceData.getBalancePoints(),
+                balanceData.getBalanceCredits(),
+                balanceData.getBalanceGiftCredits()
+        );
     }
 }

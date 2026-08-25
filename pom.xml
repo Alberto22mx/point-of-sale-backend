@@ -85,6 +85,11 @@
                                     <wsdl>
                                         ${project.basedir}/src/main/resources/wsdl/fnet3.wsdl
                                     </wsdl>
+                                    <bindingFiles>
+                                        <bindingFile>
+                                            ${project.basedir}/src/main/resources/wsdl/fnet-bindings.xjb
+                                        </bindingFile>
+                                    </bindingFiles>
                                 </wsdlOption>
                             </wsdlOptions>
                         </configuration>
