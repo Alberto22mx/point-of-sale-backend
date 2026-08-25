@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: point-of-sale-backend
+fnet:
+  endpoint: https://test113.fidely.net/fnet3web/interfaces
+  serial-number: ${FNET_SERIAL_NUMBER:8282}
+  username: ${FNET_USERNAME:opPruebaDev}
+  password: "${FNET_PASSWORD:opPa$$}"
+  foreign-id: ${FNET_FOREIGN_ID:0}
